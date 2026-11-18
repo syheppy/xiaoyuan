@@ -1,10 +1,46 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ConversationItem, HOTLINK_IMAGES } from '../data/marketplaceData';
+import {
+  AudioLines,
+  BellOff,
+  Check,
+  CheckCheck,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  Handshake,
+  Keyboard,
+  Megaphone,
+  Mic,
+  MoreHorizontal,
+  PlusCircle,
+  Send,
+  Shield,
+  Smile,
+  Undo2,
+  Upload,
+  Volume2,
+  X,
+} from 'lucide-react';
+import {
+  ConversationItem,
+  HOTLINK_IMAGES,
+  ScreenId,
+} from '../data/marketplaceData';
+import {
+  ChatToolAlbumIcon,
+  ChatToolBargainIcon,
+  ChatToolCameraIcon,
+  ChatToolMeetupIcon,
+  ChatToolPayIcon,
+  OfficialAssistantBadgeIcon,
+  VerifiedShieldIcon,
+} from './CampusIcons';
 
 interface ChatDetailViewProps {
   conversation: ConversationItem;
   onBack: () => void;
   onViewProduct?: () => void;
+  onNavigateToScreen?: (screen: ScreenId) => void;
   onSendMessage: (
     conversationId: string,
     text: string,
@@ -54,9 +90,8 @@ const EMOJI_AND_PHRASES = [
 
 const OFFICIAL_QUICK_REPLIES = [
   '查看降价商品',
-  '交易安全须知',
+  '安全面交公约',
   '如何当面验货？',
-  '举报可疑交易',
   '联系人工客服',
 ];
 
@@ -78,6 +113,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
   conversation,
   onBack,
   onViewProduct,
+  onNavigateToScreen,
   onSendMessage,
   onScheduleMeetup,
 }) => {
@@ -307,10 +343,15 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
 
   const handleSaveMeetup = (e: React.FormEvent) => {
     e.preventDefault();
+    const finalLocation = meetupLocation.trim();
+    if (!finalLocation) {
+      triggerToast('请选择或输入校内面交地点');
+      return;
+    }
     onScheduleMeetup(
       conversation.id,
       meetupTime,
-      meetupLocation,
+      finalLocation,
       meetupAmount
     );
     setActiveToolModal(null);
@@ -357,18 +398,16 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
         drawerOpen || showEmojiPicker ? 'pb-[19rem]' : 'pb-32'
       }`}
     >
-      {/* Top Navigation Header（简约：返回 · 昵称/状态 · 更多） */}
+      {/* Top Navigation Header（统一 h-12 px-3 尺寸） */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md">
-        <div className="h-12 px-1.5 grid grid-cols-[40px_1fr_40px] items-center">
+        <div className="h-12 px-3 grid grid-cols-[40px_1fr_40px] items-center">
           <button
             type="button"
             aria-label="返回"
             onClick={onBack}
             className="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[24px]">
-              arrow_back_ios_new
-            </span>
+            <ChevronLeft className="w-[22px] h-[22px]" strokeWidth={1.9} />
           </button>
 
           <div className="flex flex-col items-center min-w-0 leading-tight">
@@ -377,21 +416,22 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                 {conversation.userName}
               </h1>
               {isOfficial ? (
-                <span className="px-1.5 py-0.5 rounded bg-rose-50 text-[#9C3D28] text-[10px] font-medium shrink-0">
-                  官方
+                <span className="text-[11px] text-primary font-medium shrink-0">
+                  · 官方
                 </span>
               ) : (
-                <span
-                  title="建院实名认证"
-                  className="material-symbols-outlined material-fill !text-[14px] text-[#2e7d32] shrink-0"
-                >
-                  verified
+                <span title="建院实名认证" className="text-[#2e7d32] shrink-0">
+                  <VerifiedShieldIcon className="w-3.5 h-3.5" />
                 </span>
               )}
             </div>
-            <span className="text-[10px] text-outline truncate max-w-full flex items-center gap-1">
+            <span className="text-[10.5px] text-outline truncate max-w-full flex items-center gap-1">
               {isPartnerTyping ? (
-                <span className="text-primary">对方正在输入…</span>
+                <span className="text-primary">
+                  {isOfficial ? '正在检索规则…' : '对方正在输入…'}
+                </span>
+              ) : isOfficial ? (
+                <span>官方服务号 · 降价与规则通知</span>
               ) : (
                 <>
                   <span className="w-1.5 h-1.5 rounded-full bg-[#2e7d32]" />
@@ -408,9 +448,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
               onClick={() => setShowMoreMenu((v) => !v)}
               className="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[22px]">
-                more_horiz
-              </span>
+              <MoreHorizontal className="w-5 h-5" strokeWidth={1.85} />
             </button>
             {showMoreMenu && (
               <>
@@ -419,26 +457,65 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                   onClick={() => setShowMoreMenu(false)}
                 />
                 <div className="absolute right-1 top-full mt-1 w-36 rounded-xl bg-white border border-outline-variant/30 shadow-lg py-1 z-40 text-xs">
-                  {[
-                    { icon: 'shield', label: '交易安全须知', toast: '建议在校内公共场所当面验货后再付款' },
-                    { icon: 'notifications_off', label: '消息免打扰', toast: '已开启消息免打扰' },
-                    { icon: 'flag', label: '举报', toast: '已提交举报，平台将尽快核实' },
-                  ].map((item) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => {
-                        setShowMoreMenu(false);
-                        triggerToast(item.toast);
-                      }}
-                      className="w-full px-3 py-2.5 flex items-center gap-2 text-on-surface hover:bg-surface-container-low text-left cursor-pointer"
-                    >
-                      <span className="material-symbols-outlined !text-[16px] text-secondary">
-                        {item.icon}
-                      </span>
-                      {item.label}
-                    </button>
-                  ))}
+                  {(isOfficial
+                    ? ([
+                        {
+                          icon: Shield,
+                          label: '安全面交公约',
+                          screen: 'guide' as ScreenId,
+                        },
+                        {
+                          icon: Megaphone,
+                          label: '校园服务台',
+                          screen: 'support' as ScreenId,
+                        },
+                        {
+                          icon: BellOff,
+                          label: '消息免打扰',
+                          toast: '已开启消息免打扰',
+                        },
+                      ] as const)
+                    : ([
+                        {
+                          icon: Shield,
+                          label: '交易安全须知',
+                          toast: '建议在校内公共场所当面验货后再付款',
+                        },
+                        {
+                          icon: BellOff,
+                          label: '消息免打扰',
+                          toast: '已开启消息免打扰',
+                        },
+                        {
+                          icon: Flag,
+                          label: '举报',
+                          toast: '已提交举报，平台将尽快核实',
+                        },
+                      ] as const)
+                  ).map((item) => {
+                    const MenuIcon = item.icon;
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={() => {
+                          setShowMoreMenu(false);
+                          if ('screen' in item && item.screen) {
+                            onNavigateToScreen?.(item.screen);
+                          } else if ('toast' in item && item.toast) {
+                            triggerToast(item.toast);
+                          }
+                        }}
+                        className="w-full px-3 py-2.5 flex items-center gap-2 text-on-surface hover:bg-surface-container-low text-left cursor-pointer"
+                      >
+                        <MenuIcon
+                          className="w-[15px] h-[15px] text-secondary shrink-0"
+                          strokeWidth={1.75}
+                        />
+                        {item.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </>
             )}
@@ -473,9 +550,10 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                     </span>
                   </div>
                 </div>
-                <span className="material-symbols-outlined !text-[18px] text-outline shrink-0">
-                  chevron_right
-                </span>
+                <ChevronRight
+                  className="w-4 h-4 text-outline shrink-0"
+                  strokeWidth={1.85}
+                />
               </button>
               <button
                 type="button"
@@ -493,10 +571,12 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
       {/* 3. Chat Message Stream */}
       <main className="flex-1 px-3 py-2 flex flex-col text-sm">
         <div className="flex flex-col items-center gap-1 my-2">
-          <span className="text-[11px] text-outline">今天 14:15</span>
+          <span className="text-[11px] text-outline">
+            {conversation.messages[0]?.time || '刚刚'}
+          </span>
           <span className="text-[10px] text-outline/80">
             {isOfficial
-              ? '官方不会向你索要验证码、密码或要求转账'
+              ? '官方服务消息 · 切勿私下提前转账或泄露验证码'
               : '建院实名交易 · 当面验货满意后再付款'}
           </span>
         </div>
@@ -511,19 +591,20 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
             if (msg.sender === 'meetup' && msg.meetupInfo) {
               return (
                 <div key={msg.id} className="w-full my-2.5">
-                  <div className="rounded-2xl bg-white border border-outline-variant/30 p-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
-                    <div className="flex items-center justify-between pb-2.5 border-b border-outline-variant/20">
+                  <div className="rounded-2xl bg-white border border-black/[0.05] p-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+                    <div className="flex items-center justify-between pb-2.5 border-b border-black/[0.04]">
                       <div className="flex items-center gap-1.5 text-on-surface font-semibold text-xs">
-                        <span className="material-symbols-outlined !text-[16px] text-primary">
-                          handshake
-                        </span>
+                        <Handshake
+                          className="w-4 h-4 text-primary"
+                          strokeWidth={1.85}
+                        />
                         校内面交约定
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                        className={`text-[11px] font-medium ${
                           msg.meetupInfo.state.includes('已确认')
-                            ? 'bg-[#e8f5e9] text-[#2e7d32]'
-                            : 'bg-surface-container text-secondary'
+                            ? 'text-[#2e7d32]'
+                            : 'text-primary'
                         }`}
                       >
                         {msg.meetupInfo.state}
@@ -578,9 +659,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                   <div className="rounded-2xl border border-tertiary/25 bg-[#F2F9F5] p-3.5 shadow-sm">
                     <div className="flex items-center justify-between pb-2 border-b border-tertiary/15">
                       <div className="flex items-center gap-1.5 text-tertiary font-semibold text-xs">
-                        <span className="material-symbols-outlined material-fill text-base">
-                          verified
-                        </span>
+                        <VerifiedShieldIcon className="w-4 h-4 shrink-0" />
                         建院当面验货支付凭证
                       </div>
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-tertiary text-white">
@@ -607,16 +686,17 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
               );
             }
 
-            // 官方小助手：带商品图的通知以「通知卡片」形式展示
+            // 官方小助手：带商品图的降价卡片 或 带跳转服务的官方答复卡片
             if (isOfficial && msg.sender === 'them' && msg.imageUrl) {
               return (
                 <div key={msg.id} className={`w-full ${spacingClass}`}>
-                  <div className="rounded-2xl bg-white border border-outline-variant/30 overflow-hidden shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+                  <div className="rounded-2xl bg-white border border-black/[0.05] overflow-hidden shadow-[0_1px_6px_rgba(0,0,0,0.03)]">
                     <div className="px-3.5 pt-3 pb-2 flex items-center justify-between">
                       <span className="flex items-center gap-1.5 text-xs font-semibold text-on-surface">
-                        <span className="material-symbols-outlined material-fill !text-[16px] text-primary">
-                          campaign
-                        </span>
+                        <Megaphone
+                          className="w-4 h-4 text-primary"
+                          strokeWidth={1.85}
+                        />
                         降价提醒
                       </span>
                       <span className="text-[10px] text-outline">{msg.time}</span>
@@ -648,18 +728,49 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                         </div>
                       </div>
                     </button>
-                    <p className="mx-3.5 pt-2.5 pb-3 border-t border-outline-variant/15 text-[11px] text-secondary leading-relaxed">
+                    <p className="mx-3.5 pt-2.5 pb-3 border-t border-black/[0.04] text-[11px] text-secondary leading-relaxed">
                       安全提示：请在校内公共场所当面验货后再付款，切勿私下提前转账。
                     </p>
                     <button
                       type="button"
                       onClick={() => onViewProduct?.()}
-                      className="w-full h-10 border-t border-outline-variant/20 text-xs font-medium text-primary flex items-center justify-center gap-0.5 hover:bg-surface-container-low cursor-pointer"
+                      className="w-full h-10 border-t border-black/[0.05] text-xs font-medium text-primary flex items-center justify-center gap-0.5 hover:bg-surface-container-low cursor-pointer"
                     >
                       查看商品详情
-                      <span className="material-symbols-outlined !text-[15px]">
-                        chevron_right
+                      <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
+                    </button>
+                  </div>
+                </div>
+              );
+            }
+
+            if (isOfficial && msg.sender === 'them' && msg.actionLabel) {
+              return (
+                <div key={msg.id} className={`w-full ${spacingClass}`}>
+                  <div className="rounded-2xl bg-white border border-black/[0.05] overflow-hidden shadow-[0_1px_6px_rgba(0,0,0,0.03)]">
+                    <div className="px-3.5 pt-3 pb-1.5 flex items-center justify-between">
+                      <span className="flex items-center gap-1.5 text-xs font-semibold text-on-surface">
+                        <OfficialAssistantBadgeIcon className="w-4 h-4" />
+                        官方服务回复
                       </span>
+                      <span className="text-[10px] text-outline">{msg.time}</span>
+                    </div>
+                    <p className="px-3.5 pb-3 text-[13px] text-on-surface leading-relaxed">
+                      {msg.text}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (msg.actionTarget === 'detail') {
+                          onViewProduct?.();
+                        } else if (msg.actionTarget) {
+                          onNavigateToScreen?.(msg.actionTarget);
+                        }
+                      }}
+                      className="w-full h-10 border-t border-black/[0.05] text-xs font-medium text-primary flex items-center justify-center gap-0.5 hover:bg-surface-container-low cursor-pointer"
+                    >
+                      {msg.actionLabel}
+                      <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
                     </button>
                   </div>
                 </div>
@@ -680,7 +791,13 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                   {prevSameSender ? (
                     <div className="w-9 h-9 shrink-0" />
                   ) : (
-                    <div className="w-9 h-9 rounded-full bg-surface-container overflow-hidden shrink-0 border border-outline-variant/40 flex items-center justify-center">
+                    <div
+                      className={`w-9 h-9 rounded-full overflow-hidden shrink-0 border flex items-center justify-center ${
+                        conversation.avatar
+                          ? 'bg-surface-container border-outline-variant/40'
+                          : 'bg-[#FFF4F1] border-rose-200/60'
+                      }`}
+                    >
                       {conversation.avatar ? (
                         <img
                           className="w-full h-full object-cover"
@@ -689,9 +806,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <span className="material-symbols-outlined text-primary text-lg">
-                          notifications_active
-                        </span>
+                        <OfficialAssistantBadgeIcon className="w-5 h-5" />
                       )}
                     </div>
                   )}
@@ -701,7 +816,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                         {conversation.userName}
                       </span>
                     )}
-                    <div className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-surface-container-lowest text-on-surface shadow-[0_1px_3px_rgba(0,0,0,0.04)] border border-outline-variant/20 leading-relaxed space-y-2">
+                    <div className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-white text-on-surface shadow-[0_1px_3px_rgba(0,0,0,0.04)] border border-black/[0.04] leading-relaxed space-y-2">
                       {msg.imageUrl && (
                         <button
                           type="button"
@@ -711,7 +826,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                               tag: msg.imageTag,
                             })
                           }
-                          className="relative block rounded-xl overflow-hidden bg-surface-container w-52 max-w-full group cursor-pointer"
+                          className="block rounded-xl overflow-hidden bg-surface-container w-52 max-w-full group cursor-pointer"
                         >
                           <img
                             src={msg.imageUrl}
@@ -719,17 +834,6 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                             referrerPolicy="no-referrer"
                             className="w-full h-36 object-cover group-hover:scale-105 transition-transform"
                           />
-                          {msg.imageTag && (
-                            <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px]">
-                              {msg.imageTag}
-                            </span>
-                          )}
-                          <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] flex items-center gap-0.5">
-                            <span className="material-symbols-outlined !text-[12px]">
-                              zoom_in
-                            </span>
-                            点击放大
-                          </span>
                         </button>
                       )}
                       {msg.text && <div>{msg.text}</div>}
@@ -745,7 +849,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
             }
 
             // msg.sender === 'me'
-            const isRead = msg.status?.includes('已读');
+            const isRead = !isOfficial && msg.status?.includes('已读');
             return (
               <div
                 key={msg.id}
@@ -767,7 +871,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                             tag: msg.imageTag,
                           })
                         }
-                        className="relative block rounded-xl overflow-hidden bg-black/10 w-52 max-w-full group cursor-pointer"
+                        className="block rounded-xl overflow-hidden bg-black/10 w-52 max-w-full group cursor-pointer"
                       >
                         <img
                           src={msg.imageUrl}
@@ -775,17 +879,6 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                           referrerPolicy="no-referrer"
                           className="w-full h-36 object-cover group-hover:scale-105 transition-transform"
                         />
-                        {msg.imageTag && (
-                          <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px]">
-                            {msg.imageTag}
-                          </span>
-                        )}
-                        <span className="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] flex items-center gap-0.5">
-                          <span className="material-symbols-outlined !text-[12px]">
-                            zoom_in
-                          </span>
-                          放大
-                        </span>
                       </button>
                     )}
                     {msg.voiceSeconds ? (
@@ -797,11 +890,11 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                         }}
                         className="flex items-center gap-2 text-left cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-[18px]">
-                          {playingVoiceId === msg.id
-                            ? 'graphic_eq'
-                            : 'volume_up'}
-                        </span>
+                        {playingVoiceId === msg.id ? (
+                          <AudioLines className="w-[18px] h-[18px]" strokeWidth={2} />
+                        ) : (
+                          <Volume2 className="w-[18px] h-[18px]" strokeWidth={2} />
+                        )}
                         <span className="font-semibold tabular-nums">
                           {msg.voiceSeconds}&quot;
                         </span>
@@ -817,11 +910,16 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                   </div>
                   <span className="text-[10px] text-outline mt-1 mr-0.5 flex items-center gap-1">
                     {isRead && (
-                      <span className="material-symbols-outlined !text-[12px] text-[#2e7d32]">
-                        done_all
-                      </span>
+                      <CheckCheck
+                        className="w-3 h-3 text-[#2e7d32]"
+                        strokeWidth={2.2}
+                      />
                     )}
-                    <span>{msg.status || `已送达 · ${msg.time}`}</span>
+                    <span>
+                      {isOfficial
+                        ? msg.time
+                        : msg.status || `已送达 · ${msg.time}`}
+                    </span>
                   </span>
                 </div>
                 {prevSameSender ? (
@@ -843,7 +941,13 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
           {/* Partner Typing Indicator Bubble */}
           {isPartnerTyping && (
             <div className="flex items-center gap-2.5 mt-3">
-              <div className="w-9 h-9 rounded-full bg-surface-container overflow-hidden shrink-0 border border-outline-variant/40 flex items-center justify-center">
+              <div
+                className={`w-9 h-9 rounded-full overflow-hidden shrink-0 border flex items-center justify-center ${
+                  conversation.avatar
+                    ? 'bg-surface-container border-outline-variant/40'
+                    : 'bg-[#FFF4F1] border-rose-200/60'
+                }`}
+              >
                 {conversation.avatar ? (
                   <img
                     className="w-full h-full object-cover"
@@ -852,17 +956,15 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="material-symbols-outlined text-primary text-lg">
-                    notifications_active
-                  </span>
+                  <OfficialAssistantBadgeIcon className="w-5 h-5" />
                 )}
               </div>
-              <div className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-surface-container-lowest border border-outline-variant/20 shadow-xs flex items-center gap-1.5 text-xs text-secondary">
+              <div className="rounded-2xl rounded-tl-sm px-3.5 py-2.5 bg-white border border-black/[0.04] shadow-xs flex items-center gap-1.5 text-xs text-secondary">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary/60 animate-bounce" />
                 <span className="w-1.5 h-1.5 rounded-full bg-primary/80 animate-bounce [animation-delay:150ms]" />
                 <span className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce [animation-delay:300ms]" />
                 <span className="ml-1 text-[11px] text-secondary">
-                  对方正在输入...
+                  {isOfficial ? '正在检索规则...' : '对方正在输入...'}
                 </span>
               </div>
             </div>
@@ -975,9 +1077,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                 onClick={() => fileInputRef.current?.click()}
                 className="w-full h-11 rounded-full border border-primary/40 bg-primary-fixed/30 text-primary text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-primary-fixed/50 transition cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[18px]">
-                  upload_file
-                </span>
+                <Upload className="w-4 h-4" strokeWidth={1.85} />
                 <span>从手机/电脑本地上传照片</span>
               </button>
             </div>
@@ -1027,14 +1127,11 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                       className="w-14 h-14 rounded-xl object-cover shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 text-tertiary text-[10px] font-semibold mb-0.5">
-                        {item.tag}
-                      </span>
                       <p className="text-xs font-semibold text-on-surface truncate">
                         {item.title}
                       </p>
-                      <p className="text-[11px] text-secondary truncate">
-                        {item.desc}
+                      <p className="text-[11px] text-secondary truncate mt-0.5">
+                        {item.tag} · {item.desc}
                       </p>
                     </div>
                     <span className="text-xs font-semibold text-primary shrink-0">
@@ -1066,9 +1163,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                     onClick={() => setActiveToolModal(null)}
                     className="w-7 h-7 rounded-full flex items-center justify-center text-secondary hover:bg-surface-container-low cursor-pointer"
                   >
-                    <span className="material-symbols-outlined !text-[18px]">
-                      close
-                    </span>
+                    <X className="w-4 h-4" strokeWidth={1.85} />
                   </button>
                 </div>
               </div>
@@ -1131,7 +1226,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                 </div>
               </div>
 
-              {/* Location Selector (Clean 2x2 Grid) */}
+              {/* Location Selector (Clean 2x2 Grid + Custom Input) */}
               <div className="space-y-2">
                 <label className="text-xs text-secondary block">
                   面交地点
@@ -1155,6 +1250,23 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                     );
                   })}
                 </div>
+                <input
+                  type="text"
+                  value={
+                    MEETUP_LOCATIONS.includes(meetupLocation)
+                      ? ''
+                      : meetupLocation
+                  }
+                  onChange={(e) => setMeetupLocation(e.target.value)}
+                  maxLength={32}
+                  placeholder="或输入自定义地点，如：二饭西门 / 3栋楼下"
+                  className={`w-full h-9 px-3 rounded-xl text-xs border transition focus:outline-none ${
+                    !MEETUP_LOCATIONS.includes(meetupLocation) &&
+                    meetupLocation.trim()
+                      ? 'border-primary bg-primary/8 text-primary font-semibold placeholder:font-normal'
+                      : 'border-black/[0.06] bg-surface-container-low text-on-surface placeholder:text-outline/60 focus:border-primary/40 focus:bg-white'
+                  }`}
+                />
               </div>
 
               <button
@@ -1175,9 +1287,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined material-fill text-tertiary">
-                    verified_user
-                  </span>
+                  <VerifiedShieldIcon className="w-5 h-5 text-tertiary" />
                   <h3 className="text-base font-bold text-on-surface">
                     建院当面验货支付
                   </h3>
@@ -1352,27 +1462,6 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                 />
               </div>
 
-              <div className="flex flex-wrap gap-1.5">
-                {[
-                  '支持随时到宿舍楼下自提',
-                  '当面验货爽快不墨迹',
-                  '今晚即可碰面交易',
-                ].map((note) => (
-                  <button
-                    key={note}
-                    type="button"
-                    onClick={() => setBargainNote(note)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] transition cursor-pointer ${
-                      bargainNote === note
-                        ? 'bg-primary text-white font-medium'
-                        : 'bg-surface-container-low text-secondary'
-                    }`}
-                  >
-                    {note}
-                  </button>
-                ))}
-              </div>
-
               <button
                 type="submit"
                 className="w-full h-11 rounded-full bg-primary text-white text-sm font-semibold shadow-md cursor-pointer"
@@ -1392,9 +1481,11 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
               willCancel ? 'bg-[#b3261e]/90' : 'bg-black/70'
             }`}
           >
-            <span className="material-symbols-outlined material-fill text-white text-[34px]">
-              {willCancel ? 'undo' : 'mic'}
-            </span>
+            {willCancel ? (
+              <Undo2 className="w-8 h-8 text-white" strokeWidth={2} />
+            ) : (
+              <Mic className="w-8 h-8 text-white" strokeWidth={2} />
+            )}
             {!willCancel && (
               <div className="flex items-end gap-[3px] h-5">
                 {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -1438,21 +1529,21 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                 <button
                   key={reply}
                   type="button"
-                  onClick={() =>
-                    isOfficial && reply === '查看降价商品'
-                      ? onViewProduct?.()
-                      : handleSend(reply)
-                  }
+                  onClick={() => {
+                    if (isOfficial && reply === '查看降价商品') {
+                      onViewProduct?.();
+                    } else {
+                      handleSend(reply);
+                    }
+                  }}
                   className={`shrink-0 h-7 px-3 rounded-full text-[11px] border transition active:scale-95 whitespace-nowrap flex items-center gap-1 cursor-pointer ${
-                    isSent
+                    !isOfficial && isSent
                       ? 'bg-surface-container-low border-transparent text-outline'
-                      : 'bg-white border-outline-variant/40 text-on-surface-variant hover:border-primary/40 hover:text-primary'
+                      : 'bg-white border-black/[0.08] text-on-surface-variant hover:border-primary/40 hover:text-primary'
                   }`}
                 >
-                  {isSent && (
-                    <span className="material-symbols-outlined !text-[12px]">
-                      done
-                    </span>
+                  {!isOfficial && isSent && (
+                    <Check className="w-3 h-3" strokeWidth={2.2} />
                   )}
                   <span>{reply}</span>
                 </button>
@@ -1483,9 +1574,11 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
             }}
             className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low active:scale-90 transition cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[24px]">
-              {voiceMode ? 'keyboard' : 'keyboard_voice'}
-            </span>
+            {voiceMode ? (
+              <Keyboard className="w-[22px] h-[22px]" strokeWidth={1.75} />
+            ) : (
+              <Mic className="w-[22px] h-[22px]" strokeWidth={1.75} />
+            )}
           </button>
           )}
 
@@ -1559,9 +1652,11 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                       : 'text-outline hover:text-on-surface-variant'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-[22px]">
-                    {showEmojiPicker ? 'keyboard' : 'mood'}
-                  </span>
+                  {showEmojiPicker ? (
+                    <Keyboard className="w-5 h-5" strokeWidth={1.8} />
+                  ) : (
+                    <Smile className="w-5 h-5" strokeWidth={1.8} />
+                  )}
                 </button>
               )}
             </div>
@@ -1576,9 +1671,7 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
               className="h-10 px-4 shrink-0 rounded-full bg-primary text-white text-sm font-semibold flex items-center gap-1 shadow-[0_2px_8px_rgba(233,120,101,0.35)] active:scale-95 hover:opacity-95 transition cursor-pointer disabled:opacity-40 disabled:shadow-none disabled:cursor-default"
             >
               <span>发送</span>
-              <span className="material-symbols-outlined !text-[16px]">
-                send
-              </span>
+              <Send className="w-3.5 h-3.5" strokeWidth={2.1} />
             </button>
           ) : (
             <button
@@ -1592,13 +1685,12 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
                   : 'text-on-surface-variant hover:bg-surface-container-low'
               }`}
             >
-              <span
-                className={`material-symbols-outlined text-[26px] transition-transform duration-200 ${
+              <PlusCircle
+                className={`w-[23px] h-[23px] transition-transform duration-200 ${
                   drawerOpen ? 'rotate-45' : ''
                 }`}
-              >
-                add_circle
-              </span>
+                strokeWidth={1.75}
+              />
             </button>
           )}
         </form>
@@ -1652,32 +1744,33 @@ export const ChatDetailView: React.FC<ChatDetailViewProps> = ({
         >
           {(
             [
-              { id: 'album', icon: 'photo_library', label: '相册' },
-              { id: 'condition', icon: 'photo_camera', label: '实拍成色' },
-              { id: 'meetup', icon: 'handshake', label: '约面交' },
-              { id: 'payment', icon: 'account_balance_wallet', label: '验货支付' },
-              { id: 'bargain', icon: 'sell', label: '小刀出价' },
+              { id: 'album', icon: ChatToolAlbumIcon, label: '相册' },
+              { id: 'condition', icon: ChatToolCameraIcon, label: '实拍成色' },
+              { id: 'meetup', icon: ChatToolMeetupIcon, label: '约面交' },
+              { id: 'payment', icon: ChatToolPayIcon, label: '验货支付' },
+              { id: 'bargain', icon: ChatToolBargainIcon, label: '小刀出价' },
             ] as const
-          ).map((tool) => (
-            <button
-              key={tool.id}
-              type="button"
-              onClick={() => {
-                if (tool.id !== 'bargain') setSelectedUtility(tool.id);
-                setActiveToolModal(tool.id);
-              }}
-              className="flex flex-col items-center gap-1.5 cursor-pointer group"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-white border border-outline-variant/30 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-center justify-center text-on-surface-variant group-hover:text-primary group-hover:border-primary/30 group-active:scale-95 transition">
-                <span className="material-symbols-outlined text-[26px]">
-                  {tool.icon}
+          ).map((tool) => {
+            const ToolIcon = tool.icon;
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => {
+                  if (tool.id !== 'bargain') setSelectedUtility(tool.id);
+                  setActiveToolModal(tool.id);
+                }}
+                className="flex flex-col items-center gap-1.5 cursor-pointer group"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-white border border-black/[0.06] shadow-[0_2px_8px_rgba(0,0,0,0.03)] flex items-center justify-center text-[#3F3A38] group-hover:border-primary/35 group-hover:shadow-sm group-active:scale-95 transition-all">
+                  <ToolIcon className="w-[26px] h-[26px]" />
+                </div>
+                <span className="text-[11px] text-secondary group-hover:text-on-surface transition-colors">
+                  {tool.label}
                 </span>
-              </div>
-              <span className="text-[11px] text-secondary group-hover:text-on-surface transition-colors">
-                {tool.label}
-              </span>
-            </button>
-          ))}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

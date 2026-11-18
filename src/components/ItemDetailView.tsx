@@ -1,11 +1,90 @@
 import React, { useState } from 'react';
+import {
+  Armchair,
+  ArrowLeft,
+  BatteryCharging,
+  Bike,
+  BookOpen,
+  Camera,
+  CheckCircle2,
+  Fan,
+  Gift,
+  GraduationCap,
+  Handshake,
+  Headphones,
+  HeartHandshake,
+  Leaf,
+  MessageCircle,
+  MoreHorizontal,
+  Mouse,
+  NotebookPen,
+  Package,
+  PencilRuler,
+  PenTool,
+  Usb,
+  Zap,
+} from 'lucide-react';
 import { ProductItem } from '../data/marketplaceData';
+import {
+  CampusPinIcon,
+  HeartFavoriteIcon,
+  ShareArrowIcon,
+  VerifiedShieldIcon,
+} from './CampusIcons';
 
 interface ItemDetailViewProps {
   product: ProductItem;
   onBack: () => void;
   onToggleFavorite: (productId: string) => void;
   onOpenChat: (product: ProductItem, startMeetup?: boolean) => void;
+}
+
+function renderHighlightIcon(iconName: string) {
+  const props = { className: 'w-[16px] h-[16px]', strokeWidth: 1.75 };
+  switch (iconName) {
+    case 'verified':
+      return <VerifiedShieldIcon className="w-[16px] h-[16px]" />;
+    case 'location_on':
+      return <CampusPinIcon className="w-[16px] h-[16px]" />;
+    case 'architecture':
+      return <PencilRuler {...props} />;
+    case 'battery_charging_full':
+      return <BatteryCharging {...props} />;
+    case 'bolt':
+      return <Zap {...props} />;
+    case 'chair':
+      return <Armchair {...props} />;
+    case 'eco':
+      return <Leaf {...props} />;
+    case 'edit_note':
+      return <NotebookPen {...props} />;
+    case 'headphones':
+      return <Headphones {...props} />;
+    case 'inventory_2':
+      return <Package {...props} />;
+    case 'menu_book':
+      return <BookOpen {...props} />;
+    case 'mode_fan':
+      return <Fan {...props} />;
+    case 'mouse':
+      return <Mouse {...props} />;
+    case 'pedal_bike':
+      return <Bike {...props} />;
+    case 'photo_camera':
+      return <Camera {...props} />;
+    case 'redeem':
+      return <Gift {...props} />;
+    case 'school':
+      return <GraduationCap {...props} />;
+    case 'stylus_note':
+      return <PenTool {...props} />;
+    case 'usb':
+      return <Usb {...props} />;
+    case 'volunteer_activism':
+      return <HeartHandshake {...props} />;
+    default:
+      return <CheckCircle2 {...props} />;
+  }
 }
 
 export const ItemDetailView: React.FC<ItemDetailViewProps> = ({
@@ -28,31 +107,27 @@ export const ItemDetailView: React.FC<ItemDetailViewProps> = ({
 
   return (
     <div className="bg-surface-container-lowest text-on-surface antialiased min-h-screen pb-32 w-full relative">
-      {/* 1. 顶部：微信小程序原生透明/白底导航栏 */}
-      <header className="sticky top-0 z-40 bg-surface-container-lowest/90 backdrop-blur-md border-b border-surface-container/60 transition-colors">
-        <div className="px-4 h-12 flex items-center justify-between">
+      {/* 1. 顶部：统一二级导航栏尺寸 (h-12 px-3 grid) */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-black/[0.04]">
+        <div className="h-12 px-3 grid grid-cols-[40px_1fr_40px] items-center">
           <button
             type="button"
             aria-label="返回"
             onClick={onBack}
-            className="w-10 h-10 -ml-2 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface transition-colors active:scale-95"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors active:scale-95 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[24px]">
-              arrow_back
-            </span>
+            <ArrowLeft className="w-[21px] h-[21px]" strokeWidth={1.85} />
           </button>
-          <h1 className="text-base font-semibold text-on-surface tracking-tight text-center flex-1">
+          <h1 className="text-[16px] font-semibold text-on-surface tracking-tight text-center">
             商品详情
           </h1>
           <button
             type="button"
             aria-label="更多操作"
             onClick={handleShare}
-            className="w-10 h-10 -mr-2 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface transition-colors active:scale-95"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors active:scale-95 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[22px]">
-              more_horiz
-            </span>
+            <MoreHorizontal className="w-[21px] h-[21px]" strokeWidth={1.85} />
           </button>
         </div>
       </header>
@@ -116,10 +191,8 @@ export const ItemDetailView: React.FC<ItemDetailViewProps> = ({
                 <span className="text-sm font-bold text-on-surface">
                   {product.sellerName}
                 </span>
-                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[11px] font-medium bg-[#E6F4EA] text-tertiary">
-                  <span className="material-symbols-outlined material-fill text-[13px]">
-                    verified_user
-                  </span>
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-medium bg-[#E6F4EA] text-tertiary">
+                  <VerifiedShieldIcon className="w-3 h-3 shrink-0" />
                   <span>{product.sellerTag}</span>
                 </span>
               </div>
@@ -142,9 +215,7 @@ export const ItemDetailView: React.FC<ItemDetailViewProps> = ({
                 className="flex items-start gap-3 text-[14px] leading-relaxed text-on-surface"
               >
                 <div className="w-7 h-7 rounded-full bg-surface-container-low flex items-center justify-center shrink-0 mt-0.5 text-secondary">
-                  <span className="material-symbols-outlined text-[17px]">
-                    {hl.icon}
-                  </span>
+                  {renderHighlightIcon(hl.icon)}
                 </div>
                 <div className="pt-0.5">
                   <span className="font-medium text-on-surface">{hl.label}</span>
@@ -157,9 +228,7 @@ export const ItemDetailView: React.FC<ItemDetailViewProps> = ({
 
         {/* 6. 安全自提轻微条 */}
         <section className="bg-[#F2F9F5] border border-[#DCEDE3] rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
-          <span className="material-symbols-outlined material-fill text-tertiary text-[18px]">
-            security
-          </span>
+          <VerifiedShieldIcon className="w-[18px] h-[18px] text-tertiary shrink-0" />
           <p className="text-xs text-on-tertiary-container tracking-tight">
             仅限同校当面验机交易，杜绝快递诈骗 · 现场试用满意再付款
           </p>
@@ -184,19 +253,16 @@ export const ItemDetailView: React.FC<ItemDetailViewProps> = ({
             <button
               type="button"
               onClick={() => onToggleFavorite(product.id)}
-              className={`flex flex-col items-center justify-center transition-colors focus:outline-none min-w-[44px] min-h-[44px] ${
+              className={`flex flex-col items-center justify-center transition-all focus:outline-none min-w-[44px] min-h-[44px] cursor-pointer active:scale-95 group ${
                 product.favorited
                   ? 'text-[#E0634B]'
                   : 'text-secondary hover:text-[#E0634B]'
               }`}
             >
-              <span
-                className={`material-symbols-outlined text-[22px] transition-transform active:scale-125 ${
-                  product.favorited ? 'material-fill' : ''
-                }`}
-              >
-                {product.favorited ? 'favorite' : 'favorite_border'}
-              </span>
+              <HeartFavoriteIcon
+                filled={Boolean(product.favorited)}
+                className="w-[22px] h-[22px] transition-transform group-active:scale-125"
+              />
               <span className="text-[10px] mt-0.5 font-medium leading-none whitespace-nowrap">
                 {product.favorited ? '已收藏' : '收藏'}
               </span>
@@ -204,11 +270,9 @@ export const ItemDetailView: React.FC<ItemDetailViewProps> = ({
             <button
               type="button"
               onClick={handleShare}
-              className="flex flex-col items-center justify-center text-secondary hover:text-on-surface transition-colors focus:outline-none min-w-[44px] min-h-[44px]"
+              className="flex flex-col items-center justify-center text-secondary hover:text-on-surface transition-all focus:outline-none min-w-[44px] min-h-[44px] cursor-pointer active:scale-95 group"
             >
-              <span className="material-symbols-outlined text-[22px] transition-transform active:scale-125">
-                share
-              </span>
+              <ShareArrowIcon className="w-[21px] h-[21px] transition-transform group-active:scale-115" />
               <span className="text-[10px] mt-0.5 font-medium leading-none whitespace-nowrap">
                 分享
               </span>
@@ -220,21 +284,17 @@ export const ItemDetailView: React.FC<ItemDetailViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenChat(product, false)}
-              className="flex-1 max-w-[110px] h-10 rounded-full border border-outline-variant/60 bg-surface-container-lowest text-on-surface text-sm font-semibold hover:bg-surface-container transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-1 whitespace-nowrap"
+              className="flex-1 max-w-[110px] h-10 rounded-full border border-outline-variant/60 bg-surface-container-lowest text-on-surface text-sm font-semibold hover:bg-surface-container transition-all active:scale-[0.98] shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[17px]">
-                chat_bubble_outline
-              </span>
+              <MessageCircle className="w-[16px] h-[16px]" strokeWidth={1.85} />
               <span>聊一聊</span>
             </button>
             <button
               type="button"
               onClick={() => onOpenChat(product, true)}
-              className="flex-1 max-w-[130px] h-10 rounded-full bg-[#E0634B] text-white text-sm font-semibold hover:brightness-105 active:scale-[0.98] transition-all shadow-md shadow-[#E0634B]/20 flex items-center justify-center gap-1 whitespace-nowrap"
+              className="flex-1 max-w-[130px] h-10 rounded-full bg-[#E0634B] text-white text-sm font-semibold hover:brightness-105 active:scale-[0.98] transition-all shadow-md shadow-[#E0634B]/20 flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[17px]">
-                handshake
-              </span>
+              <Handshake className="w-[17px] h-[17px]" strokeWidth={1.85} />
               <span>约建院面交</span>
             </button>
           </div>

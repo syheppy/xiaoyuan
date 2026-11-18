@@ -1,10 +1,19 @@
 import React from 'react';
+import { ArrowRight, Check, ChevronRight, Settings } from 'lucide-react';
 import {
   HOTLINK_IMAGES,
   ProductItem,
   ScreenId,
 } from '../data/marketplaceData';
-import { BottomNavBar } from './BottomNavBar';
+import {
+  MeetupClockIcon,
+  ProfileCampusIdIcon,
+  ProfileIdleBoxIcon,
+  ProfileMeetupIcon,
+  ProfileSafetyGuideIcon,
+  ProfileSupportIcon,
+  VerifiedShieldIcon,
+} from './CampusIcons';
 
 interface ProfileViewProps {
   products: ProductItem[];
@@ -29,22 +38,22 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <div className="relative w-full min-h-screen bg-surface-container-lowest flex flex-col pb-28">
       {/* Top App Bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-5 pt-8 pb-3 bg-surface-container-lowest/90 backdrop-blur-md">
-        <div className="w-10" />
-        <h1 className="text-on-surface text-[18px] tracking-tight font-semibold text-center">
-          我的
-        </h1>
-        <div className="flex items-center justify-end w-10">
-          <button
-            type="button"
-            aria-label="打开设置"
-            onClick={() => onNavigate('settings')}
-            className="w-9 h-9 flex items-center justify-center rounded-full text-secondary hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
-          >
-            <span className="material-symbols-outlined text-[22px]">
-              settings
-            </span>
-          </button>
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md px-5 pt-3 pb-3 border-b border-black/[0.04]">
+        <div className="h-10 flex items-center justify-between">
+          <div className="w-9" />
+          <h1 className="text-on-surface text-[18px] tracking-tight font-bold text-center">
+            我的
+          </h1>
+          <div className="flex items-center justify-end w-9">
+            <button
+              type="button"
+              aria-label="打开设置"
+              onClick={() => onNavigate('settings')}
+              className="w-9 h-9 -mr-1.5 flex items-center justify-center rounded-full text-secondary hover:bg-surface-container-high transition-colors active:scale-95 cursor-pointer"
+            >
+              <Settings className="w-[21px] h-[21px]" strokeWidth={1.75} />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -64,9 +73,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 className="absolute -bottom-1 -right-1 w-5 h-5 bg-tertiary rounded-full border-2 border-surface-container-lowest flex items-center justify-center text-on-tertiary shadow-sm"
                 title="实名已认证"
               >
-                <span className="material-symbols-outlined material-fill text-[13px] font-bold">
-                  check
-                </span>
+                <Check className="w-3 h-3" strokeWidth={2.8} />
               </div>
             </div>
             <div className="flex-1 min-w-0">
@@ -74,10 +81,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
                 <h2 className="text-on-surface truncate text-base font-bold">
                   {userName}
                 </h2>
-                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-tertiary-fixed text-on-tertiary-fixed-variant shrink-0">
-                  <span className="material-symbols-outlined material-fill text-[12px]">
-                    verified
-                  </span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-tertiary-fixed text-on-tertiary-fixed-variant shrink-0">
+                  <VerifiedShieldIcon className="w-3 h-3 shrink-0" />
                   已实名
                 </span>
               </div>
@@ -146,10 +151,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <section className="bg-gradient-to-r from-primary-fixed/40 via-surface-container-lowest to-surface-container-low rounded-2xl p-4 border border-primary-fixed-dim/50 shadow-sm relative overflow-hidden">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-primary-container/20 flex items-center justify-center text-primary shrink-0">
-                <span className="material-symbols-outlined material-fill text-lg">
-                  schedule
-                </span>
+              <div className="w-9 h-9 rounded-xl bg-white/90 border border-primary-fixed-dim/60 flex items-center justify-center text-primary shrink-0 shadow-2xs">
+                <MeetupClockIcon className="w-5 h-5" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
@@ -165,12 +168,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('meetup')}
-              className="shrink-0 flex items-center gap-0.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary text-xs font-semibold shadow-xs border border-primary-fixed-dim/60 hover:bg-primary-fixed/20 transition-colors whitespace-nowrap cursor-pointer"
+              className="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary text-xs font-semibold shadow-xs border border-primary-fixed-dim/60 hover:bg-primary-fixed/20 transition-colors whitespace-nowrap cursor-pointer"
             >
               <span>查看</span>
-              <span className="material-symbols-outlined text-[13px]">
-                arrow_forward
-              </span>
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
             </button>
           </div>
         </section>
@@ -184,10 +185,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             className="w-full flex items-center justify-between px-4 py-4 hover:bg-surface-container-low/60 transition-colors group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">
-                  inventory_2
-                </span>
+              <div className="w-8 h-8 rounded-xl bg-surface-container-low/80 border border-black/[0.03] flex items-center justify-center">
+                <ProfileIdleBoxIcon className="w-[19px] h-[19px]" />
               </div>
               <span className="text-on-surface font-medium text-sm">
                 我的闲置
@@ -197,9 +196,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               <span className="text-primary font-medium">
                 {onSaleCount}件在售
               </span>
-              <span className="material-symbols-outlined text-base text-outline/60 group-hover:translate-x-0.5 transition-transform">
-                chevron_right
-              </span>
+              <ChevronRight
+                className="w-4 h-4 text-outline/60 group-hover:translate-x-0.5 transition-transform"
+                strokeWidth={1.8}
+              />
             </div>
           </button>
 
@@ -210,10 +210,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             className="w-full flex items-center justify-between px-4 py-4 hover:bg-surface-container-low/60 transition-colors group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">
-                  handshake
-                </span>
+              <div className="w-8 h-8 rounded-xl bg-surface-container-low/80 border border-black/[0.03] flex items-center justify-center">
+                <ProfileMeetupIcon className="w-[19px] h-[19px]" />
               </div>
               <span className="text-on-surface font-medium text-sm">
                 面交记录 / 约定
@@ -221,9 +219,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             <div className="flex items-center gap-1 text-secondary text-xs">
               <span>2 条进行中</span>
-              <span className="material-symbols-outlined text-base text-outline/60 group-hover:translate-x-0.5 transition-transform">
-                chevron_right
-              </span>
+              <ChevronRight
+                className="w-4 h-4 text-outline/60 group-hover:translate-x-0.5 transition-transform"
+                strokeWidth={1.8}
+              />
             </div>
           </button>
 
@@ -234,10 +233,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             className="w-full flex items-center justify-between px-4 py-4 hover:bg-surface-container-low/60 transition-colors group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">
-                  school
-                </span>
+              <div className="w-8 h-8 rounded-xl bg-surface-container-low/80 border border-black/[0.03] flex items-center justify-center">
+                <ProfileCampusIdIcon className="w-[19px] h-[19px]" />
               </div>
               <span className="text-on-surface font-medium text-sm">
                 校园身份认证
@@ -245,9 +242,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             <div className="flex items-center gap-1 text-xs">
               <span className="text-[#2E7D32] font-medium">已认证</span>
-              <span className="material-symbols-outlined text-base text-outline/60 group-hover:translate-x-0.5 transition-transform">
-                chevron_right
-              </span>
+              <ChevronRight
+                className="w-4 h-4 text-outline/60 group-hover:translate-x-0.5 transition-transform"
+                strokeWidth={1.8}
+              />
             </div>
           </button>
 
@@ -258,19 +256,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             className="w-full flex items-center justify-between px-4 py-4 hover:bg-surface-container-low/60 transition-colors group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">
-                  verified_user
-                </span>
+              <div className="w-8 h-8 rounded-xl bg-surface-container-low/80 border border-black/[0.03] flex items-center justify-center">
+                <ProfileSafetyGuideIcon className="w-[19px] h-[19px]" />
               </div>
               <span className="text-on-surface font-medium text-sm">
                 安全面交公约与指南
               </span>
             </div>
             <div className="flex items-center gap-1 text-secondary text-xs">
-              <span className="material-symbols-outlined text-base text-outline/60 group-hover:translate-x-0.5 transition-transform">
-                chevron_right
-              </span>
+              <ChevronRight
+                className="w-4 h-4 text-outline/60 group-hover:translate-x-0.5 transition-transform"
+                strokeWidth={1.8}
+              />
             </div>
           </button>
 
@@ -281,10 +278,8 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             className="w-full flex items-center justify-between px-4 py-4 hover:bg-surface-container-low/60 transition-colors group cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface-container-low text-secondary flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">
-                  support_agent
-                </span>
+              <div className="w-8 h-8 rounded-xl bg-surface-container-low/80 border border-black/[0.03] flex items-center justify-center">
+                <ProfileSupportIcon className="w-[19px] h-[19px]" />
               </div>
               <span className="text-on-surface font-medium text-sm">
                 联系建院流转小助手
@@ -292,9 +287,10 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
             <div className="flex items-center gap-1 text-secondary text-xs">
               <span>09:00 - 22:00</span>
-              <span className="material-symbols-outlined text-base text-outline/60 group-hover:translate-x-0.5 transition-transform">
-                chevron_right
-              </span>
+              <ChevronRight
+                className="w-4 h-4 text-outline/60 group-hover:translate-x-0.5 transition-transform"
+                strokeWidth={1.8}
+              />
             </div>
           </button>
         </section>
@@ -306,12 +302,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
           </p>
         </div>
       </main>
-
-      <BottomNavBar
-        activeScreen="profile"
-        unreadTotal={unreadTotal}
-        onNavigate={onNavigate}
-      />
     </div>
   );
 };

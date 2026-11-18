@@ -2,6 +2,7 @@ export type ScreenId =
   | 'home'
   | 'campus'
   | 'wanted'
+  | 'post-wanted'
   | 'publish'
   | 'messages'
   | 'profile'
@@ -81,6 +82,8 @@ export interface ChatMessage {
   imageUrl?: string;
   imageTag?: string;
   voiceSeconds?: number;
+  actionLabel?: string;
+  actionTarget?: ScreenId;
   meetupInfo?: {
     time: string;
     location: string;
@@ -991,6 +994,54 @@ export const INITIAL_WANTED_ITEMS: WantedItem[] = [
   },
 ];
 
+export const GUANGZHOU_WANTED_ITEMS: WantedItem[] = [
+  {
+    id: 'want-gz-1',
+    userSurname: '吴',
+    userName: '吴同学',
+    userDept: '建筑工程·专升本',
+    avatarBg: '#EEF2FF',
+    avatarText: '#3B5BDB',
+    timeAgo: '25分钟前',
+    title: '收全套专升本建筑力学/结构教材与课堂笔记',
+    shortNeed: '求购建筑力学教材与笔记',
+    budgetText: '¥20-40',
+    budgetMin: 20,
+    budgetMax: 40,
+    recommendedPrice: 30,
+    location: '广州校区 · 丛云路教学楼',
+    campus: '期望广州校区自提',
+    description:
+      '复习冲刺用，页面清晰无缺页即可，丛云路教学楼架空层或实训楼下随时可当面自提。',
+    category: '教材与考证',
+  },
+  {
+    id: 'want-gz-2',
+    userSurname: '黄',
+    userName: '黄同学',
+    userDept: '工程造价·大二',
+    avatarBg: '#ECFDF5',
+    avatarText: '#047857',
+    timeAgo: '1小时前',
+    title: '急收一把护眼充电小台灯+宿舍床上小书桌',
+    shortNeed: '求购宿舍充电台灯+小书桌',
+    budgetText: '¥25-45',
+    budgetMin: 25,
+    budgetMax: 45,
+    recommendedPrice: 35,
+    location: '广州校区 · 学生公寓/一饭',
+    campus: '期望广州校区自提',
+    description:
+      '晚上在寝室画图看书用，桌腿稳固无摇晃、台灯亮度正常即可，支持晚上宿舍区自提。',
+    category: '宿舍生活好物',
+  },
+];
+
+export const ALL_INITIAL_WANTED_ITEMS: WantedItem[] = [
+  ...INITIAL_WANTED_ITEMS,
+  ...GUANGZHOU_WANTED_ITEMS,
+];
+
 export const INITIAL_CONVERSATIONS: ConversationItem[] = [
   {
     id: 'conv-chen',
@@ -1197,7 +1248,8 @@ export function filterProducts(
 export function filterWantedItems(
   items: WantedItem[],
   searchQuery: string,
-  category: string
+  category: string,
+  campus?: string
 ): WantedItem[] {
   const CATEGORY_MAP: Record<string, string> = {
     '工程制图': '建筑与工程绘图',
@@ -1207,7 +1259,19 @@ export function filterWantedItems(
     '数码周边': '数码配件',
   };
 
+  const campusKey =
+    campus && campus !== '全部校区' && campus !== 'all'
+      ? campus.replace('校区', '').trim()
+      : '';
+
   return items.filter((item) => {
+    if (
+      campusKey &&
+      !item.campus.includes(campusKey) &&
+      !item.location.includes(campusKey)
+    ) {
+      return false;
+    }
     if (
       category &&
       category !== '全部求购' &&

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ALL_INITIAL_WANTED_ITEMS,
   ConversationItem,
   INITIAL_CONVERSATIONS,
   INITIAL_PRODUCTS,
@@ -13,7 +14,11 @@ import { CampusSelectView } from './components/CampusSelectView';
 import { FreshmanZoneView } from './components/FreshmanZoneView';
 import { ItemDetailView } from './components/ItemDetailView';
 import { WantedPlazaView } from './components/WantedPlazaView';
-import { RespondWantedView } from './components/RespondWantedView';
+import { PostWantedView } from './components/PostWantedView';
+import {
+  RespondWantedOffer,
+  RespondWantedView,
+} from './components/RespondWantedView';
 import { PublishItemView } from './components/PublishItemView';
 import { MessagesView } from './components/MessagesView';
 import { ChatDetailView } from './components/ChatDetailView';
@@ -27,6 +32,7 @@ import { SafetyGuideView } from './components/SafetyGuideView';
 import { SupportAssistantView } from './components/SupportAssistantView';
 import { SettingsView } from './components/SettingsView';
 import { RegisterView } from './components/RegisterView';
+import { BottomNavBar } from './components/BottomNavBar';
 
 const SCREEN_DIRECTORY: {
   id: ScreenId;
@@ -42,6 +48,7 @@ const SCREEN_DIRECTORY: {
   { id: 'freebie', title: '免费互助', subtitle: '0元爱心转赠与校内自提', icon: 'volunteer_activism' },
   { id: 'detail', title: '商品详情', subtitle: 'iPad Air 5 实拍与面交保障', icon: 'tablet_mac' },
   { id: 'wanted', title: '求购广场', subtitle: '校内急需与校友互助', icon: 'assignment' },
+  { id: 'post-wanted', title: '发布求购', subtitle: '极简需求填报与自提点设定', icon: 'edit_note' },
   { id: 'respond', title: '响应求购', subtitle: '意向报价与约定面交地点', icon: 'handshake' },
   { id: 'publish', title: '发布页', subtitle: '极简6项发布与建院模版', icon: 'add_circle' },
   { id: 'messages', title: '消息中心', subtitle: '今日面交待约与私信流', icon: 'chat_bubble' },
@@ -65,6 +72,7 @@ export default function App() {
       'home',
       'campus',
       'wanted',
+      'post-wanted',
       'publish',
       'messages',
       'profile',
@@ -95,8 +103,12 @@ export default function App() {
   const [userName] = useState('嚼不断的浓痰');
 
   const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
-  const [wantedItems, setWantedItems] =
-    useState<WantedItem[]>(INITIAL_WANTED_ITEMS);
+  const [wantedItems, setWantedItems] = useState<WantedItem[]>(
+    ALL_INITIAL_WANTED_ITEMS
+  );
+  const [justPostedWantedBanner, setJustPostedWantedBanner] = useState<
+    string | null
+  >(null);
   const [conversations, setConversations] = useState<ConversationItem[]>(
     INITIAL_CONVERSATIONS
   );
@@ -134,11 +146,16 @@ export default function App() {
   };
 
   const unreadTotal = conversations.reduce((sum, c) => sum + c.unreadCount, 0);
+  const respondedWantedIds = conversations
+    .filter((c) => c.id.startsWith('conv-want-'))
+    .map((c) => c.id.replace('conv-want-', ''));
 
   const activeProduct =
     products.find((p) => p.id === selectedProductId) || products[0];
   const activeWanted =
-    wantedItems.find((w) => w.id === selectedWantedId) || wantedItems[1];
+    wantedItems.find((w) => w.id === selectedWantedId) ||
+    wantedItems[0] ||
+    INITIAL_WANTED_ITEMS[0];
   const activeConversation =
     conversations.find((c) => c.id === selectedConvId) || conversations[0];
 
@@ -238,18 +255,31 @@ export default function App() {
 
   const handleOpenChatWithBuyer = (
     wanted: WantedItem,
-    offerSummary?: string
+    offer?: RespondWantedOffer
   ) => {
     const convId = `conv-want-${wanted.id}`;
     const existing = conversations.find((c) => c.id === convId);
+    const offerText = offer
+      ? `我用「${offer.itemTitle}」响应你的求购，出价 ¥${offer.price}，可约在 ${offer.location}（${offer.time}）当面验货。${
+          offer.note ? ` ${offer.note}` : ''
+        }`
+      : undefined;
+
     if (existing) {
-      if (offerSummary) {
-        handleSendMessage(convId, offerSummary);
+      if (offerText && offer) {
+        handleSendMessage(convId, offerText, {
+          imageUrl: offer.itemImage,
+          imageTag: `${offer.itemCondition} · ¥${offer.price}`,
+        });
       }
       setSelectedConvId(convId);
       navigateTo('chat');
       return;
     }
+
+    const firstMsgText =
+      offerText ||
+      `你好！看到你在求购「${wanted.shortNeed}」，我手头刚好有一件闲置可出，方便聊聊细节吗？`;
 
     const newConv: ConversationItem = {
       id: convId,
@@ -257,40 +287,45 @@ export default function App() {
       userBadge: wanted.userDept,
       badgeBg: 'bg-emerald-50',
       badgeText: 'text-emerald-700',
-      onlineText: `${wanted.userDept} · 5分钟前在线`,
+      onlineText: `${wanted.userDept} · 刚刚在线`,
       avatar: INITIAL_CONVERSATIONS[2].avatar,
       unreadCount: 0,
-      lastMessage: offerSummary || `你好，我有闲置可以满足你的「${wanted.shortNeed}」`,
+      lastMessage: firstMsgText,
       timeAgo: '刚刚',
-      statusTag: '已响应求购',
+      statusTag: offer ? '面交待确认' : '已响应求购',
       statusType: 'negotiating',
-      productTitle: '小熊宿舍分体电煮锅 450W',
-      productSubtitle: '原发布价 ¥35 · 宿舍不跳闸带蒸笼',
-      productCondition: '9成新',
-      productPrice: wanted.recommendedPrice,
-      productOriginalPrice: 35,
-      productThumb: INITIAL_CONVERSATIONS[2].productThumb,
+      productTitle: offer?.itemTitle || wanted.shortNeed,
+      productSubtitle: offer
+        ? `约 ${offer.location} · 支持当面验货`
+        : `${wanted.campus} · 预算 ${wanted.budgetText}`,
+      productCondition: offer?.itemCondition || '闲置响应',
+      productPrice: offer?.price ?? wanted.recommendedPrice,
+      productThumb: offer?.itemImage || INITIAL_PRODUCTS[0].image,
       messages: [
         {
-          id: `wm-1`,
+          id: `wm-${Date.now()}-1`,
           sender: 'me',
-          text:
-            offerSummary ||
-            `你好！看到你在求购「${wanted.shortNeed}」，我正好有一件闲置可出，支持校内当面试用～`,
+          text: firstMsgText,
           time: '刚刚',
           status: '已送达 · 刚刚',
+          imageUrl: offer?.itemImage,
+          imageTag: offer ? `${offer.itemCondition} · 实拍` : undefined,
         },
-        {
-          id: `wm-2`,
-          sender: 'meetup',
-          time: '刚刚',
-          meetupInfo: {
-            time: '今晚 19:30 - 21:00',
-            location: '清远校区 · 榕香园1号楼架空层',
-            amount: wanted.recommendedPrice,
-            state: '待赴约',
-          },
-        },
+        ...(offer
+          ? [
+              {
+                id: `wm-${Date.now()}-2`,
+                sender: 'meetup' as const,
+                time: '刚刚',
+                meetupInfo: {
+                  time: offer.time,
+                  location: offer.location,
+                  amount: offer.price,
+                  state: '待赴约',
+                },
+              },
+            ]
+          : []),
       ],
     };
 
@@ -305,33 +340,59 @@ export default function App() {
     navigateTo('home');
   };
 
+  const handlePostWantedSuccess = (newWanted: WantedItem) => {
+    setWantedItems((prev) => [newWanted, ...prev]);
+    setJustPostedWantedBanner(`已成功发布求购：「${newWanted.title}」`);
+    if (historyStack[historyStack.length - 2] === 'wanted') {
+      goBack();
+    } else {
+      navigateTo('wanted');
+    }
+  };
+
   const getContextualReply = (
     text: string,
     conv: ConversationItem
-  ): { text: string; imageUrl?: string; imageTag?: string } => {
+  ): {
+    text: string;
+    imageUrl?: string;
+    imageTag?: string;
+    actionLabel?: string;
+    actionTarget?: ScreenId;
+  } => {
     if (conv.statusType === 'official') {
-      if (text.includes('安全')) {
+      if (text.includes('安全') || text.includes('公约')) {
         return {
           text: '【建院安全流转须知】1. 请优先选择桂园/榕园宿管值班室旁、图文信息中心大堂等监控覆盖区域当面交接；2. 验货满意后再当面付款，切勿提前私下转账或脱离平台付定金。',
+          actionLabel: '查看完整校内安全公约',
+          actionTarget: 'guide',
         };
       }
       if (text.includes('验货') || text.includes('怎么验')) {
         return {
-          text: '【当面验货指南】数码产品建议现场开机测试屏幕触控、Wi-Fi、摄像头及电池健康度；教材与日用百货请当面清点配件是否齐全，双方确认无误后再完成支付。',
+          text: '【当面验货清单】数码产品建议现场开机测试屏幕触控、Wi-Fi、摄像头及电池健康度；教材与日用百货请当面清点配件是否齐全，双方核对无误后再付款。',
+          actionLabel: '查看安全指南细节',
+          actionTarget: 'guide',
         };
       }
       if (text.includes('举报') || text.includes('可疑')) {
         return {
-          text: '如遇校外推销、要求提前转账或货不对板，请点击聊天右上角「···」选择「举报」，建院学生自律委与平台管理员将在 15 分钟内极速核实处理。',
+          text: '如遇校外推销、要求提前转账或货不对板，请保存聊天截图并通过校园服务台提交反馈，建院平台管理员将在 15 分钟内介入核实处理。',
+          actionLabel: '前往校园服务台反馈',
+          actionTarget: 'support',
         };
       }
-      if (text.includes('客服') || text.includes('人工')) {
+      if (text.includes('客服') || text.includes('人工') || text.includes('服务台')) {
         return {
-          text: '已为你连线建院校园服务台（每日 09:00 - 22:00 在线），请直接发送你需要协助处理的商品或订单问题～',
+          text: '建院校园服务台人工值班时间为每日 09:00 - 22:00（清远/广州两校区均可受理），你可以直接进入服务台查看常见解答与反馈通道。',
+          actionLabel: '进入校园服务台',
+          actionTarget: 'support',
         };
       }
       return {
-        text: '你好，这里是建院流转小助手！你可以点击上方降价卡片直接查看宝贝详情，或点击底部快捷标签了解校内当面交易安全规则。',
+        text: '这里是建院流转小助手，为你推送收藏降价通知与交易安全规则。需要看降价宝贝或查询校园公约可直接点击下方入口。',
+        actionLabel: '查看降价宝贝详情',
+        actionTarget: 'detail',
       };
     }
 
@@ -495,19 +556,21 @@ export default function App() {
         setConversations((prev) =>
           prev.map((c) => {
             if (c.id !== conversationId) return c;
+            const isOfficialConv = c.statusType === 'official';
             const replyObj = getContextualReply(text, c);
-            const updatedMessages = c.messages.map((m) =>
-              m.sender === 'me' && m.status?.startsWith('已送达')
-                ? { ...m, status: `已读 · ${m.time}` }
-                : m
-            );
+            const updatedMessages = isOfficialConv
+              ? c.messages
+              : c.messages.map((m) =>
+                  m.sender === 'me' && m.status?.startsWith('已送达')
+                    ? { ...m, status: `已读 · ${m.time}` }
+                    : m
+                );
             return {
               ...c,
               lastMessage: replyObj.text,
               timeAgo: '刚刚',
-              statusTag: '已回复对方',
-              statusType:
-                c.statusType === 'official' ? 'official' : 'replied',
+              statusTag: isOfficialConv ? '官方服务通知' : '已回复对方',
+              statusType: isOfficialConv ? 'official' : 'replied',
               messages: [
                 ...updatedMessages,
                 {
@@ -517,6 +580,8 @@ export default function App() {
                   time: replyTime,
                   imageUrl: replyObj.imageUrl,
                   imageTag: replyObj.imageTag,
+                  actionLabel: replyObj.actionLabel,
+                  actionTarget: replyObj.actionTarget,
                 },
               ],
             };
@@ -732,9 +797,12 @@ export default function App() {
             <WantedPlazaView
               wantedItems={wantedItems}
               campus={campus}
+              respondedWantedIds={respondedWantedIds}
+              justPostedBanner={justPostedWantedBanner}
+              onDismissBanner={() => setJustPostedWantedBanner(null)}
               onToggleCampus={handleToggleCampus}
               onRespondWanted={handleRespondWanted}
-              onAddWanted={(newW) => setWantedItems((prev) => [newW, ...prev])}
+              onOpenWantedChat={(item) => handleOpenChatWithBuyer(item)}
               onDeleteWanted={(id) =>
                 setWantedItems((prev) => prev.filter((w) => w.id !== id))
               }
@@ -743,9 +811,20 @@ export default function App() {
             />
           )}
 
+          {screen === 'post-wanted' && (
+            <PostWantedView
+              campus={campus}
+              onBack={goBack}
+              onPostSuccess={handlePostWantedSuccess}
+            />
+          )}
+
           {screen === 'respond' && (
             <RespondWantedView
+              key={activeWanted.id}
               wantedItem={activeWanted}
+              products={products}
+              campus={campus}
               onBack={goBack}
               onOpenChatWithBuyer={handleOpenChatWithBuyer}
             />
@@ -753,6 +832,7 @@ export default function App() {
 
           {screen === 'publish' && (
             <PublishItemView
+              campus={campus}
               onBack={goBack}
               onPublishSuccess={handlePublishSuccess}
             />
@@ -772,6 +852,7 @@ export default function App() {
               conversation={activeConversation}
               onBack={goBack}
               onViewProduct={() => handleOpenProductFromChat(activeConversation)}
+              onNavigateToScreen={(target) => navigateTo(target)}
               onSendMessage={handleSendMessage}
               onScheduleMeetup={handleScheduleMeetup}
             />
@@ -853,6 +934,17 @@ export default function App() {
                 setCampus(selectedCp);
                 navigateTo('profile');
               }}
+            />
+          )}
+
+          {(screen === 'home' ||
+            screen === 'wanted' ||
+            screen === 'messages' ||
+            screen === 'profile') && (
+            <BottomNavBar
+              activeScreen={screen}
+              unreadTotal={unreadTotal}
+              onNavigate={navigateTo}
             />
           )}
       </div>

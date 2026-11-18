@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  ALL_INITIAL_WANTED_ITEMS,
   INITIAL_PRODUCTS,
   INITIAL_WANTED_ITEMS,
   buildWantedItem,
@@ -72,7 +73,7 @@ test('filterProducts filters by category, campus, and search query', () => {
   assert.equal(searchIpad[0].id, 'prod-ipad');
 });
 
-test('filterWantedItems filters by category and keyword', () => {
+test('filterWantedItems filters by category, keyword, and campus', () => {
   const all = filterWantedItems(INITIAL_WANTED_ITEMS, '', '全部求购');
   assert.equal(all.length, 4);
 
@@ -82,6 +83,13 @@ test('filterWantedItems filters by category and keyword', () => {
   const queryPot = filterWantedItems(INITIAL_WANTED_ITEMS, '电煮锅', '全部求购');
   assert.equal(queryPot.length, 1);
   assert.equal(queryPot[0].userName, '林学妹');
+
+  const qyWanted = filterWantedItems(ALL_INITIAL_WANTED_ITEMS, '', 'all', '清远校区');
+  assert.equal(qyWanted.length, 4);
+
+  const gzWanted = filterWantedItems(ALL_INITIAL_WANTED_ITEMS, '', 'all', '广州校区');
+  assert.equal(gzWanted.length, 3);
+  assert.equal(gzWanted.some((w) => w.id === 'want-gz-1'), true);
 });
 
 test('evaluateOfferPrice classifies bargain, within budget, and above budget', () => {

@@ -72,6 +72,9 @@
 }
 
 @layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
   html, body {
     margin: 0;
     padding: 0;
@@ -183,4 +186,13 @@
   font-weight: 400;
 }
 
+input[type="number"].no-spinner {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type="number"].no-spinner::-webkit-outer-spin-button,
+input[type="number"].no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 

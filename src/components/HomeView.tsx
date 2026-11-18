@@ -1,7 +1,11 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { ProductItem, ScreenId, filterProducts } from '../data/marketplaceData';
-import { BottomNavBar } from './BottomNavBar';
 import {
+  BellNotifyIcon,
+  CampusPinIcon,
+  SearchGlassIcon,
+  VerifiedShieldIcon,
   ZoneFreebieIcon,
   ZoneFreshmanIcon,
   ZoneGraduationIcon,
@@ -45,8 +49,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div className="w-full bg-xy-bg min-h-screen relative flex flex-col antialiased">
       {/* Top Minimal Sticky Header */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md pt-3 pb-2.5 transition-all px-5">
-        <div className="flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md pt-3 pb-3 px-5 border-b border-black/[0.04]">
+        <div className="h-10 flex items-center justify-between gap-3">
           {/* Campus Selector */}
           <button
             type="button"
@@ -54,15 +58,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="flex items-center gap-1 cursor-pointer group py-1"
             aria-label={`切换校区，当前为${campus}`}
           >
-            <span className="material-symbols-outlined material-fill text-[16px] text-primary shrink-0">
-              location_on
-            </span>
+            <CampusPinIcon
+              duotone
+              className="w-[17px] h-[17px] text-primary shrink-0"
+            />
             <span className="text-[16px] font-semibold text-on-surface tracking-tight whitespace-nowrap">
-              &nbsp;{campus}
+              {campus}
             </span>
-            <span className="material-symbols-outlined text-secondary text-[16px] group-hover:translate-y-0.5 transition-transform">
-              expand_more
-            </span>
+            <ChevronDown
+              className="w-4 h-4 text-secondary group-hover:translate-y-0.5 transition-transform"
+              strokeWidth={1.8}
+            />
           </button>
 
           {/* Right Side: Student Verification Badge & Notice */}
@@ -70,35 +76,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('register')}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-tertiary text-[11px] font-medium tracking-wide hover:bg-emerald-100 transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-tertiary text-[11px] font-medium tracking-wide hover:bg-emerald-100 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined material-fill text-[13px]">
-                verified
-              </span>
+              <VerifiedShieldIcon className="w-3.5 h-3.5 shrink-0" />
               <span className="whitespace-nowrap">学生实名</span>
             </button>
             <button
               type="button"
               aria-label="消息通知"
               onClick={() => onNavigate('messages')}
-              className="relative w-9 h-9 flex items-center justify-center rounded-full text-secondary hover:text-on-surface transition-colors"
+              className="relative w-9 h-9 flex items-center justify-center rounded-full text-secondary hover:text-on-surface transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[21px]">
-                notifications
-              </span>
+              <BellNotifyIcon className="w-[21px] h-[21px]" />
               {unreadTotal > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-primary rounded-full" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#E97865] rounded-full ring-2 ring-white" />
               )}
             </button>
           </div>
         </div>
 
         {/* Modern Xianyu-style Floating Lightweight Search Bar */}
-        <div className="mt-3.5">
-          <div className="relative flex items-center h-10 w-full rounded-2xl bg-[#F2F3F5] px-3.5 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/20">
-            <span className="material-symbols-outlined text-secondary text-[19px] mr-2">
-              search
-            </span>
+        <div className="mt-2.5">
+          <div className="relative flex items-center h-9 w-full rounded-full bg-[#F2F3F5] px-3.5 transition-all focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/20">
+            <SearchGlassIcon className="w-4 h-4 text-outline mr-2 shrink-0" />
             <input
               aria-label="搜索闲置物品"
               value={searchQuery}
@@ -317,12 +317,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </p>
         </div>
       </main>
-
-      <BottomNavBar
-        activeScreen="home"
-        unreadTotal={unreadTotal}
-        onNavigate={onNavigate}
-      />
     </div>
   );
 };

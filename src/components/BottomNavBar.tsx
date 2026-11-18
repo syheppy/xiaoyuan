@@ -21,15 +21,15 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   return (
     <nav
       aria-label="底部主导航"
-      className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[360px] z-50 bg-white/80 backdrop-blur-xl border border-white/90 shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-full px-3 py-2 flex items-center justify-between pointer-events-auto"
+      className="fixed bottom-5 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[360px] h-[62px] z-50 bg-white/85 backdrop-blur-xl border border-white/90 shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-full px-3 flex items-center justify-between pointer-events-auto"
     >
       {/* Tab 1: 首页 */}
       <button
         type="button"
         onClick={() => onNavigate('home')}
-        className={`flex flex-col items-center justify-center gap-0.5 transition-all flex-1 min-h-[44px] cursor-pointer active:scale-95 ${
+        className={`flex flex-col items-center justify-center gap-0.5 transition-colors flex-1 min-w-0 h-11 font-medium cursor-pointer active:scale-95 ${
           activeScreen === 'home'
-            ? 'text-[#E97865] font-semibold'
+            ? 'text-[#E97865]'
             : 'text-[#665c59] hover:text-on-surface'
         }`}
       >
@@ -49,9 +49,9 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       <button
         type="button"
         onClick={() => onNavigate('wanted')}
-        className={`flex flex-col items-center justify-center gap-0.5 transition-all flex-1 min-h-[44px] cursor-pointer active:scale-95 ${
+        className={`flex flex-col items-center justify-center gap-0.5 transition-colors flex-1 min-w-0 h-11 font-medium cursor-pointer active:scale-95 ${
           activeScreen === 'wanted'
-            ? 'text-[#E97865] font-semibold'
+            ? 'text-[#E97865]'
             : 'text-[#665c59] hover:text-on-surface'
         }`}
       >
@@ -72,7 +72,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('publish')}
-          className="flex items-center gap-1 bg-[#ba3824] text-white px-3.5 py-2 rounded-full shadow-[0_4px_12px_rgba(186,56,36,0.25)] hover:opacity-95 transition-all active:scale-95 shrink-0 min-h-[38px] cursor-pointer"
+          className="flex items-center gap-1 bg-[#ba3824] text-white px-3.5 h-[38px] rounded-full shadow-[0_4px_12px_rgba(186,56,36,0.25)] hover:opacity-95 transition-opacity active:scale-95 shrink-0 cursor-pointer"
         >
           <svg
             className="w-3.5 h-3.5"
@@ -98,9 +98,9 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       <button
         type="button"
         onClick={() => onNavigate('messages')}
-        className={`flex flex-col items-center justify-center gap-0.5 transition-all relative flex-1 min-h-[44px] cursor-pointer active:scale-95 ${
+        className={`flex flex-col items-center justify-center gap-0.5 transition-colors relative flex-1 min-w-0 h-11 font-medium cursor-pointer active:scale-95 ${
           activeScreen === 'messages'
-            ? 'text-[#E97865] font-semibold'
+            ? 'text-[#E97865]'
             : 'text-[#665c59] hover:text-on-surface'
         }`}
       >
@@ -123,9 +123,9 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       <button
         type="button"
         onClick={() => onNavigate('profile')}
-        className={`flex flex-col items-center justify-center gap-0.5 transition-all flex-1 min-h-[44px] cursor-pointer active:scale-95 ${
+        className={`flex flex-col items-center justify-center gap-0.5 transition-colors flex-1 min-w-0 h-11 font-medium cursor-pointer active:scale-95 ${
           activeScreen === 'profile'
-            ? 'text-[#E97865] font-semibold'
+            ? 'text-[#E97865]'
             : 'text-[#665c59] hover:text-on-surface'
         }`}
       >
