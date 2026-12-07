@@ -181,6 +181,7 @@ export const PublishItemView: React.FC<PublishItemViewProps> = ({
       price: isFree ? 0 : Number(finalPrice) || 0,
       image: coverImage,
       detailImage: coverImage,
+      galleryImages: photos.length > 1 ? photos : undefined,
       condition,
       campus: inferredCampus,
       location: finalLocation,

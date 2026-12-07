@@ -34,6 +34,7 @@ export interface ProductItem {
   detailPrice?: number;
   image: string;
   detailImage?: string;
+  galleryImages?: string[];
   condition: string;
   campus: '清远校区' | '广州校区';
   location: string;
@@ -178,6 +179,11 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
     originalPrice: 1599,
     image: HOTLINK_IMAGES.homeIpad,
     detailImage: HOTLINK_IMAGES.ipadDetailHero,
+    galleryImages: [
+      HOTLINK_IMAGES.homeIpad,
+      HOTLINK_IMAGES.ipadDetailHero,
+      HOTLINK_IMAGES.ipadThumb,
+    ],
     condition: '95新',
     campus: '清远校区',
     location: '清远校区 · 桂园自提',
@@ -214,6 +220,10 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
     originalPrice: 1299,
     image: HOTLINK_IMAGES.homeHeadphone,
     detailImage: HOTLINK_IMAGES.homeHeadphone,
+    galleryImages: [
+      HOTLINK_IMAGES.homeHeadphone,
+      HOTLINK_IMAGES.headphoneThumb,
+    ],
     condition: '95新',
     campus: '广州校区',
     location: '广州校区 · 丛云路自提',
@@ -250,6 +260,11 @@ export const INITIAL_PRODUCTS: ProductItem[] = [
     originalPrice: 69,
     image: HOTLINK_IMAGES.homeCooker,
     detailImage: HOTLINK_IMAGES.homeCooker,
+    galleryImages: [
+      HOTLINK_IMAGES.homeCooker,
+      HOTLINK_IMAGES.cookerMatched,
+      HOTLINK_IMAGES.freshmanCooker,
+    ],
     condition: '9成新',
     campus: '清远校区',
     location: '清远校区 · 榕园自提',

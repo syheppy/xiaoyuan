@@ -212,10 +212,10 @@ export default function App() {
       statusTag: startMeetup ? '面交地点协商中' : '正在沟通',
       statusType: 'negotiating',
       productId: product.id,
-      productTitle: product.detailTitle || product.title,
+      productTitle: product.title,
       productSubtitle: '支持当面验机 · 校内自提',
       productCondition: product.condition,
-      productPrice: product.detailPrice || product.price,
+      productPrice: product.price,
       productOriginalPrice: product.originalPrice,
       productThumb: product.image,
       messages: [
@@ -234,7 +234,7 @@ export default function App() {
                 meetupInfo: {
                   time: '今天 19:00',
                   location: `${product.campus} · 桂香园宿舍区/图书馆`,
-                  amount: product.detailPrice || product.price,
+                  amount: product.price,
                   state: '待赴约',
                 },
               },
